@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabela de Serviços - Clínica</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 8px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .add-btn:hover {
+            background-color: #218838;
+        }
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        .copy-btn {
+            background-color: #007bff; /* Azul primário para copiar */
+            color: white;
+            font-weight: bold;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .copy-btn:hover {
+            background-color: #0056b3;
+        }
+        .new-service-form {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+        }
+        .whatsapp-note {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+        }
+        /* Estilo para a mensagem de sucesso (opcional) */
+        #copyMessage {
+            text-align: center;
+            color: green;
+            font-weight: bold;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📋 Tabela de Serviços e Preços</h1>
+
+    <div class="new-service-form">
+        <h3>Adicionar Novo Serviço</h3>
+        <input type="text" id="nomeServico" placeholder="Nome do Serviço" required>
+        <input type="number" id="duracaoServico" placeholder="Duração (min)" required>
+        <input type="number" id="precoServico" placeholder="Preço (R$)" step="0.01" required>
+        <button class="add-btn" onclick="adicionarServico()">➕ Adicionar</button>
+    </div>
+
+    <table id="tabelaServicos">
+        <thead>
+            <tr>
+                <th>Serviço</th>
+                <th>Duração (min)</th>
+                <th>Preço (R$)</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <button class="copy-btn" onclick="copiarTextoWhatsApp()">📋 Copiar Lista para WhatsApp</button>
+    <p id="copyMessage">Lista copiada com sucesso!</p>
+    <p class="whatsapp-note">Os dados são salvos automaticamente no seu navegador!</p>
+</div>
+
+<script>
+    const INITIAL_DATA = [
+        { nome: "Avaliação Corporal", duracao: 60, preco: 150.00 },
+        { nome: "Avaliação Facial", duracao: 40, preco: 80.00 },
+        { nome: "Clube da Edna", duracao: 90, preco: 199.00 },
+        { nome: "CONSULTA AVALIAÇÃO COM BIORRESSONÂNCIA", duracao: 0, preco: 100.00 },
+        { nome: "Controle de Lipedema", duracao: 90, preco: 0.00 },
+        { nome: "Corrente Russa", duracao: 0, preco: 90.00 },
+        { nome: "Criolipólise", duracao: 360, preco: 3800.00 },
+        { nome: "Depilação Laser Abdomen", duracao: 30, preco: 99.90 },
+        { nome: "Depilação Laser Axilas", duracao: 15, preco: 89.90 },
+        { nome: "Depilação Laser Barba", duracao: 30, preco: 139.90 },
+        { nome: "Depilação Laser Braço Inteiro Feminino", duracao: 30, preco: 129.90 },
+        { nome: "Depilação Laser buço/Mento/Orelha", duracao: 30, preco: 59.90 },
+        { nome: "Depilação Laser Costas", duracao: 30, preco: 139.90 },
+        { nome: "Depilação Laser Face Feminina", duracao: 30, preco: 99.90 },
+        { nome: "Depilação Laser Meia Barba", duracao: 30, preco: 99.90 },
+        { nome: "Depilação Laser meia perna", duracao: 60, preco: 159.90 },
+        { nome: "Depilação Laser Meio Braço Feminino", duracao: 30, preco: 99.90 },
+        { nome: "Depilação laser Peito e Abdomen", duracao: 30, preco: 139.90 },
+        { nome: "Depilação Laser Perna inteira", duracao: 40, preco: 199.90 },
+        { nome: "Depilação Laser Virilha Completa", duracao: 40, preco: 159.90 },
+        { nome: "Depilação Laser Virilha Simples", duracao: 30, preco: 99.90 },
+        { nome: "Dermapem", duracao: 1, preco: 250.00 },
+        { nome: "Dermapem com ácido", duracao: 130, preco: 0.00 },
+        { nome: "Detox Corporal", duracao: 90, preco: 180.00 },
+        { nome: "Detox Power", duracao: 90, preco: 250.00 },
+        { nome: "DIÁSTASE - REABILITAÇAO ABDOMINAL", duracao: 90, preco: 200.00 },
+        { nome: "Drenagem linfatica", duracao: 60, preco: 129.00 },
+        { nome: "Drenagem Pos Operatoria", duracao: 50, preco: 180.00 },
+        { nome: "Esfoliação corporal", duracao: 60, preco: 100.00 },
+        { nome: "Flaci All", duracao: 80, preco: 250.00 },
+        { nome: "Full Face", duracao: 60, preco: 0.00 },
+        { nome: "Gordura Localizada", duracao: 0, preco: 0.00 },
+        { nome: "hecus", duracao: 30, preco: 90.00 },
+        { nome: "Jato de plasma", duracao: 50, preco: 190.00 },
+        { nome: "Limpeza de pele + peeling de diamante + hidratação profunda", duracao: 80, preco: 180.00 },
+        { nome: "Limpeza de pele Básica", duracao: 60, preco: 100.00 },
+        { nome: "Limpeza de Pele Gold", duracao: 60, preco: 230.00 },
+        { nome: "Liposhock", duracao: 75, preco: 160.00 },
+        { nome: "Massagem Modeladora", duracao: 60, preco: 90.00 },
+        { nome: "Massagem Modeladora", duracao: 60, preco: 80.00 },
+        { nome: "Massagem Modeladora + Endermologia", duracao: 60, preco: 160.00 },
+        { nome: "Massagem Relaxante", duracao: 60, preco: 120.00 },
+        { nome: "Microagulhamento", duracao: 60, preco: 260.00 },
+        { nome: "Ozônio terapia", duracao: 0, preco: 150.00 },
+        { nome: "Ozonioterapia", duracao: 50, preco: 150.00 },
+        { nome: "Pacote 10 drenagens Pós operatoria", duracao: 60, preco: 1250.00 },
+        { nome: "Pacote Depilação a Laser", duracao: 30, preco: 0.00 },
+        { nome: "Peeling de diamante", duracao: 20, preco: 100.00 },
+        { nome: "Peeling de diamante + Hidratação Profunda", duracao: 40, preco: 150.00 },
+        { nome: "Peeling Quimico", duracao: 60, preco: 180.00 },
+        { nome: "Pele Nova", duracao: 40, preco: 150.00 },
+        { nome: "Radiofrequência", duracao: 60, preco: 160.00 },
+        { nome: "Radiofrequência", duracao: 30, preco: 120.00 },
+        { nome: "Reabilitação Abdominal", duracao: 90, preco: 900.00 },
+        { nome: "Rejuvenescimento", duracao: 40, preco: 180.00 },
+        { nome: "Sobrancelha", duracao: 30, preco: 30.00 },
+        { nome: "terablaster", duracao: 20, preco: 80.00 },
+        { nome: "Tração Cíclica corpo abd e gluteos", duracao: 60, preco: 130.00 },
+        { nome: "TRATAMENTO DE ESTRIAS", duracao: 90, preco: 0.00 },
+        { nome: "Vasinhos", duracao: 30, preco: 0.00 }
+    ];
+
+    function getServicos() {
+        const servicos = localStorage.getItem('servicos');
+        if (servicos) {
+            return JSON.parse(servicos);
+        }
+        // Se não tiver nada no LocalStorage, salva e retorna os dados iniciais
+        localStorage.setItem('servicos', JSON.stringify(INITIAL_DATA));
+        return INITIAL_DATA;
+    }
+
+    function salvarServicos(servicos) {
+        localStorage.setItem('servicos', JSON.stringify(servicos));
+        renderizarTabela(servicos);
+    }
+
+    function formatarPreco(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function renderizarTabela(servicos) {
+        const tabelaBody = document.getElementById('tabelaServicos').getElementsByTagName('tbody')[0];
+        tabelaBody.innerHTML = ''; // Limpa a tabela
+        
+        servicos.forEach((servico, index) => {
+            const newRow = tabelaBody.insertRow();
+            
+            newRow.insertCell().textContent = servico.nome;
+            newRow.insertCell().textContent = servico.duracao > 0 ? servico.duracao + ' min' : '—';
+            newRow.insertCell().textContent = servico.preco > 0 ? formatarPreco(servico.preco) : 'Consultar';
+            
+            const actionCell = newRow.insertCell();
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = 'Remover';
+            deleteButton.className = 'delete-btn';
+            deleteButton.onclick = () => removerServico(index);
+            actionCell.appendChild(deleteButton);
+        });
+    }
+
+    function adicionarServico() {
+        const nomeInput = document.getElementById('nomeServico');
+        const duracaoInput = document.getElementById('duracaoServico');
+        const precoInput = document.getElementById('precoServico');
+
+        const nome = nomeInput.value.trim();
+        const duracao = parseInt(duracaoInput.value);
+        const preco = parseFloat(precoInput.value);
+
+        if (!nome || isNaN(duracao) || isNaN(preco) || preco < 0 || duracao < 0) {
+            alert('Por favor, preencha todos os campos corretamente (duração e preço devem ser números positivos ou zero).');
+            return;
+        }
+
+        const novosServicos = getServicos();
+        novosServicos.push({ nome, duracao, preco });
+        
+        salvarServicos(novosServicos);
+
+        // Limpa os campos
+        nomeInput.value = '';
+        duracaoInput.value = '';
+        precoInput.value = '';
+    }
+
+    function removerServico(index) {
+        if (confirm('Tem certeza que deseja remover este serviço?')) {
+            const servicos = getServicos();
+            servicos.splice(index, 1);
+            salvarServicos(servicos);
+        }
+    }
+
+    function criarTextoWhatsApp() {
+        const servicos = getServicos();
+        let mensagem = "Olá! Aqui está nossa tabela de serviços e valores:\n\n";
+
+        servicos.forEach(servico => {
+            const precoFormatado = servico.preco > 0 ? formatarPreco(servico.preco) : 'Consultar';
+            const duracao = servico.duracao > 0 ? `(${servico.duracao} min)` : '';
+            
+            // Usando asteriscos para negrito no WhatsApp
+            mensagem += `*${servico.nome}* ${duracao}: ${precoFormatado}\n`;
+        });
+
+        mensagem += "\nAgende seu horário! 😊";
+        return mensagem;
+    }
+
+    function copiarTextoWhatsApp() {
+        const texto = criarTextoWhatsApp();
+        const copyMessageElement = document.getElementById('copyMessage');
+
+        // Usa a API de Clipboard moderna
+        navigator.clipboard.writeText(texto).then(() => {
+            // Sucesso: mostra a mensagem de confirmação
+            copyMessageElement.style.opacity = 1;
+            setTimeout(() => {
+                copyMessageElement.style.opacity = 0;
+            }, 3000);
+        }).catch(err => {
+            // Falha (em navegadores mais antigos, por exemplo)
+            alert('Falha ao copiar o texto. Por favor, copie manualmente: \n\n' + texto);
+            console.error('Erro ao copiar: ', err);
+        });
+    }
+
+
+    // Inicializa a tabela ao carregar a página
+    window.onload = () => {
+        renderizarTabela(getServicos());
+    };
+</script>
+
+</body>
+</html>
